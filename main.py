@@ -373,7 +373,7 @@ def download_amtb_text_resource(menu_id: str, number: int, extension: str = "doc
         return error_response.model_dump()
 
 if __name__ == "__main__":
-    #mcp.run(transport='stdio')
+    mcp.run(transport='stdio')
     #print(get_amtb_category_details("48"))
     #print(get_amtb_categories())
-    print(download_amtb_text_resource("62-070", 1, "doc"))
+    #print(download_amtb_text_resource("62-070", 1, "doc"))
