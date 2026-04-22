@@ -11,19 +11,21 @@ import requests
 # Add parent directory to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from main import (
     get_amtb_categories,
     get_amtb_category_details,
     download_amtb_text_resource,
-    Category,
-    SubCategory,
 )
+from amtb_schemas import Category, SubCategory
 
 
 class TestGetAMTBCategories(unittest.TestCase):
     """Tests for get_amtb_categories function"""
     
-    @patch('main.requests.get')
+    @patch('tools.categories_tool.requests.get')
     def test_get_categories_success_list(self, mock_get):
         """Test successful category fetch with list response"""
         mock_response = MagicMock()
@@ -42,7 +44,7 @@ class TestGetAMTBCategories(unittest.TestCase):
         self.assertEqual(result["categories"][0]["id"], "1")
         self.assertEqual(result["categories"][0]["name"], "Category 1")
     
-    @patch('main.requests.get')
+    @patch('tools.categories_tool.requests.get')
     def test_get_categories_custom_scope(self, mock_get):
         """Test with custom scope parameter"""
         mock_response = MagicMock()
@@ -56,7 +58,7 @@ class TestGetAMTBCategories(unittest.TestCase):
             'https://www.amtb.tw/v2/newcategory?scope=custom'
         )
     
-    @patch('main.requests.get')
+    @patch('tools.categories_tool.requests.get')
     def test_get_categories_request_error(self, mock_get):
         """Test handling of request errors"""
         mock_get.side_effect = requests.exceptions.RequestException("Network error")
@@ -72,7 +74,7 @@ class TestGetAMTBCategories(unittest.TestCase):
 class TestGetAMTBCategoryDetails(unittest.TestCase):
     """Tests for get_amtb_category_details function"""
     
-    @patch('main.requests.get')
+    @patch('tools.category_details_tool.requests.get')
     def test_get_details_success_list(self, mock_get):
         """Test successful category details fetch with list response"""
         mock_response = MagicMock()
@@ -89,7 +91,7 @@ class TestGetAMTBCategoryDetails(unittest.TestCase):
         self.assertEqual(result["category"]["id"], "48")
         self.assertEqual(len(result["category"]["subcategories"]), 2)
     
-    @patch('main.requests.get')
+    @patch('tools.category_details_tool.requests.get')
     def test_get_details_success_dict_with_items(self, mock_get):
         """Test successful category details fetch with dict containing items"""
         mock_response = MagicMock()
@@ -110,7 +112,7 @@ class TestGetAMTBCategoryDetails(unittest.TestCase):
         self.assertEqual(result["category"]["name"], "Category 48")
         self.assertEqual(len(result["category"]["subcategories"]), 2)
     
-    @patch('main.requests.get')
+    @patch('tools.category_details_tool.requests.get')
     def test_get_details_request_error(self, mock_get):
         """Test handling of request errors"""
         mock_get.side_effect = requests.exceptions.RequestException("Connection timeout")
@@ -125,7 +127,7 @@ class TestGetAMTBCategoryDetails(unittest.TestCase):
 class TestDownloadAMTBTextResource(unittest.TestCase):
     """Tests for download_amtb_text_resource function"""
     
-    @patch('main.requests.get')
+    @patch('tools.categories_tool.requests.get')
     def test_download_success_doc(self, mock_get):
         """Test successful document download"""
         file_content = b"Test document content"
@@ -153,7 +155,7 @@ class TestDownloadAMTBTextResource(unittest.TestCase):
         decoded_content = base64.b64decode(result["content"])
         self.assertEqual(decoded_content, file_content)
     
-    @patch('main.requests.get')
+    @patch('tools.categories_tool.requests.get')
     def test_download_success_pdf(self, mock_get):
         """Test successful PDF download"""
         file_content = b"PDF content"
@@ -171,7 +173,7 @@ class TestDownloadAMTBTextResource(unittest.TestCase):
     
     def test_download_number_padding(self):
         """Test that numbers are properly padded to 4 digits"""
-        with patch('main.requests.get') as mock_get:
+        with patch('tools.download_tool.requests.get') as mock_get:
             mock_response = MagicMock()
             mock_response.content = b"test"
             mock_response.headers = {}
@@ -209,7 +211,7 @@ class TestDownloadAMTBTextResource(unittest.TestCase):
         result = download_amtb_text_resource("48", 1, "docx")
         self.assertEqual(result["status"], "error")
     
-    @patch('main.requests.get')
+    @patch('tools.categories_tool.requests.get')
     def test_download_request_error(self, mock_get):
         """Test handling of request errors"""
         mock_get.side_effect = requests.exceptions.RequestException("Download failed")
@@ -222,7 +224,7 @@ class TestDownloadAMTBTextResource(unittest.TestCase):
         self.assertEqual(result["menu_id"], "48")
         self.assertEqual(result["number"], 1)
     
-    @patch('main.requests.get')
+    @patch('tools.categories_tool.requests.get')
     def test_download_url_construction(self, mock_get):
         """Test correct URL construction"""
         mock_response = MagicMock()
@@ -272,7 +274,7 @@ class TestPydanticModels(unittest.TestCase):
 class TestIntegration(unittest.TestCase):
     """Integration tests combining multiple functions"""
     
-    @patch('main.requests.get')
+    @patch('tools.categories_tool.requests.get')
     def test_workflow_categories_to_details(self, mock_get):
         """Test workflow: get categories, then get details"""
         mock_response_1 = MagicMock()
