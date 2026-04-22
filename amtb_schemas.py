@@ -113,3 +113,13 @@ class AMTBDownloadResourceErrorResponse(BaseModel):
     extension: str = Field(..., description="The file extension")
     error_type: str = Field(..., description="Type of error")
     error_message: str = Field(..., description="Error message details")
+
+class IPTVPlaylistResult(BaseModel):
+    status: str = Field(..., description="'success' or 'error'")
+    generated_files: List[str] = Field(default_factory=list, description="Paths of generated files")
+    error: Optional[str] = Field(None, description="Error message on failure")
+
+class BudaeduDownloadResult(BaseModel):
+    status: str = Field(..., description="'success' or 'error'")
+    downloaded_files: List[str] = Field(default_factory=list, description="List of files downloaded")
+    error: Optional[str] = Field(None, description="Error message on failure")

@@ -89,5 +89,19 @@ def fetch_amtb_menu(scope: str = "amtb", write_files: bool = True, out_dir: str 
     return _fetch_amtb_menu(scope, write_files, out_dir)
 
 
+@mcp.tool()
+def generate_iptv_playlist(menu_path: str, template_path: str, output_dir: str = "output") -> dict:
+    """Generate IPTV playlist files."""
+    from tools.iptv_tool import generate_iptv_playlist as _generate_iptv_playlist
+    return _generate_iptv_playlist(menu_path, template_path, output_dir)
+
+
+@mcp.tool()
+def download_budaedu_resource(target_url: str = "http://ftp.budaedu.org/publish/", output_dir: str = "budaedu") -> dict:
+    """Download Budaedu resources from a target URL."""
+    from tools.budaedu_tool import download_budaedu_resource as _download_budaedu_resource
+    return _download_budaedu_resource(target_url, output_dir)
+
+
 if __name__ == "__main__":
     mcp.run(transport='stdio')
